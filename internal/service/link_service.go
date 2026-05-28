@@ -1,0 +1,112 @@
+package service
+
+import (
+	"fmt"
+    "encoding/hex"
+    "errors"
+    "link-service/internal/model"
+    "link-service/internal/repository/postgres"
+	"math/rand"
+    "time"
+)
+
+type LinkService struct {
+    repo *postgres.LinkRepository
+}
+
+func NewLinkService(repo *postgres.LinkRepository) *LinkService {
+    return &LinkService{repo: repo}
+}
+
+func (s *LinkService) CreateShortLink(url string) (string, error) {
+    existing, err := s.repo.FindByURL(url)
+    if err != nil {
+        return "", err
+    }
+    if existing != nil {
+        return existing.ShortCode, nil
+    }
+
+    shortCode, err := generateShortCode()
+	    if err != nil {
+        return "", err
+    }
+
+    // Ищем первый свободный ID
+    id, err := s.findFreeID()
+    if err != nil {
+        return "", err
+    }
+
+    link := &model.Link{
+        ID:        id,
+        ShortCode: shortCode,
+        URL:       url,
+        CreatedAt: time.Now(),
+        Visits:    0,
+    }
+
+    if err := s.repo.Create(link); err != nil {
+        return "", err
+    }
+
+    return shortCode, nil
+}
+
+func (s *LinkService) GetOriginalURL(shortCode string) (*model.LinkURL, error) {
+    link, err := s.repo.FindByShortCode(shortCode)
+    if err != nil {
+        return nil, err
+    }
+    if link == nil {
+        return nil, errors.New("link not found")
+    }
+
+    // Увеличиваем счётчик посещений
+    if err := s.repo.IncrementVisits(shortCode); err != nil {
+        return nil, err
+    }
+
+    return &model.LinkURL{
+        URL:    link.URL,
+        Visits: link.Visits + 1, // Текущее значение +1 после инкремента
+    }, nil
+}
+
+func (s *LinkService) GetAllLinks(limit, offset int) ([]model.Link, error) {
+    return s.repo.GetAll(limit, offset)
+}
+
+func (s *LinkService) DeleteLink(shortCode string) (string, error) {
+    link, err := s.repo.FindByShortCode(shortCode)
+    if err != nil {
+        return "", err
+    }
+    if link == nil {
+        return "", errors.New("link not found")
+    }
+
+    if err := s.repo.DeleteByShortCode(shortCode); err != nil {
+        return "", err
+    }
+
+    return fmt.Sprintf("ссылка: %s удалена", link.URL), nil
+}
+
+func (s *LinkService) GetStats() ([]model.LinkStatus, error) {
+    return s.repo.GetStats()
+}
+
+func (s *LinkService) findFreeID() (int, error) {
+    // В реальной реализации здесь должна быть логика поиска свободного ID
+    // Для упрощения возвращаем случайное число от 10000000 до 99999999
+    return 10000000 + rand.Intn(90000000), nil
+}
+
+func generateShortCode() (string, error) {
+    bytes := make([]byte, 4) // 4 байта = 8 символов в hex
+    if _, err := rand.Read(bytes); err != nil {
+        return "", err
+    }
+    return hex.EncodeToString(bytes), nil
+}

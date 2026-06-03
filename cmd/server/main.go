@@ -23,14 +23,19 @@ func main() {
     cfg := config.Load()
 
     // Переключаем режим Gin в зависимости от окружения
-    if cfg.GINMode == "release" { // добавьте поле GINMode в config
+    if cfg.GINMode == "release" { 
         gin.SetMode(gin.ReleaseMode)
     }
 
     db, err := database.NewPostgresDB(cfg)
     if err != nil {
-        log.Fatalf("Failed to connect to database: %v", err)
+        log.Fatalf("Ошибка: %v", err)
     }
+
+    if err := database.EnsureTables(db); err != nil {
+    log.Fatalf("Ошибка: %v", err)
+    }
+
     defer db.Close()
 
     // Инициализация репозитория
@@ -39,12 +44,12 @@ func main() {
     // Инициализация сервиса
     linkService := service.NewLinkService(linkRepo)
 
-    statsMW := middleware.NewStatsMiddleware()
-
     // Инициализация обработчиков
     h := handler.NewHandler(linkService)
 
-    // Настройка Gin
+    statsMW := middleware.NewStatsMiddleware()
+
+    // Создаём роутер с уже подключёнными Logger и Recovery
     r := gin.Default()
 
     // Добавляем только кастомные middleware
@@ -57,7 +62,8 @@ func main() {
     r.DELETE("/link", h.DeleteLink)
     r.GET("/stats", h.GetStats)
     r.GET("/admin/stats", func(c *gin.Context) { c.JSON(200, statsMW.Data()) })
-
+    r.GET("/health", h.HealthHandler)
+    
     // Создание сервера
     srv := &http.Server{
         Addr:    cfg.ServerPort,
@@ -67,7 +73,7 @@ func main() {
     // Запуск сервера в отдельной горутине
     go func() {
         if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-            panic(err)
+            log.Fatalf("Ошибка: %v", err)
         }
     }()
 
@@ -80,6 +86,6 @@ func main() {
     ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
     defer cancel()
     if err := srv.Shutdown(ctx); err != nil {
-        panic(err)
+            log.Fatalf("Ошибка: %v", err)
     }
 }

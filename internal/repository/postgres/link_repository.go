@@ -15,8 +15,8 @@ func NewLinkRepository(db *sql.DB) *LinkRepository {
 
 func (r *LinkRepository) FindByURL(url string) (*model.Link, error) {
     var link model.Link
-    err := r.db.QueryRow("SELECT id, short_code, url, created_at, visits FROM links WHERE url = $1", url).
-        Scan(&link.ID, &link.ShortCode, &link.URL, &link.CreatedAt, &link.Visits)
+    err := r.db.QueryRow("SELECT id, ShortCodee, urlCode, CreatedAt, Visits FROM links WHERE urlCode = $1", url).
+        Scan(&link.ID, &link.ShortCode, &link.UrlCode, &link.CreatedAt, &link.Visits)
     if err != nil {
         if err == sql.ErrNoRows {
             return nil, nil
@@ -27,15 +27,15 @@ func (r *LinkRepository) FindByURL(url string) (*model.Link, error) {
 }
 
 func (r *LinkRepository) Create(link *model.Link) error {
-    query := "INSERT INTO links (id, short_code, url, created_at, visits) VALUES ($1, $2, $3, $4, $5)"
-    _, err := r.db.Exec(query, link.ID, link.ShortCode, link.URL, link.CreatedAt, link.Visits)
+    query := "INSERT INTO links (id, ShortCode, urlCode, CreatedAt, Visits) VALUES ($1, $2, $3, $4, $5)"
+    _, err := r.db.Exec(query, link.ID, link.ShortCode, link.UrlCode, link.CreatedAt, link.Visits)
     return err
 }
 
 func (r *LinkRepository) FindByShortCode(shortCode string) (*model.Link, error) {
     var link model.Link
-    err := r.db.QueryRow("SELECT id, short_code, url, created_at, visits FROM links WHERE short_code = $1", shortCode).
-        Scan(&link.ID, &link.ShortCode, &link.URL, &link.CreatedAt, &link.Visits)
+    err := r.db.QueryRow("SELECT id, ShortCode, urlCode, CreatedAt, Visits FROM links WHERE ShortCode = $1", shortCode).
+        Scan(&link.ID, &link.ShortCode, &link.UrlCode, &link.CreatedAt, &link.Visits)
     if err != nil {
         if err == sql.ErrNoRows {
             return nil, nil
@@ -46,17 +46,17 @@ func (r *LinkRepository) FindByShortCode(shortCode string) (*model.Link, error) 
 }
 
 func (r *LinkRepository) IncrementVisits(shortCode string) error {
-    _, err := r.db.Exec("UPDATE links SET visits = visits + 1 WHERE short_code = $1", shortCode)
+    _, err := r.db.Exec("UPDATE links SET Visits = Visits + 1 WHERE ShortCode = $1", shortCode)
     return err
 }
 
 func (r *LinkRepository) DeleteByShortCode(shortCode string) error {
-    _, err := r.db.Exec("DELETE FROM links WHERE short_code = $1", shortCode)
+    _, err := r.db.Exec("DELETE FROM links WHERE ShortCode = $1", shortCode)
     return err
 }
 
 func (r *LinkRepository) GetAll(limit, offset int) ([]model.Link, error) {
-    rows, err := r.db.Query("SELECT id, short_code, url, created_at, visits FROM links LIMIT $1 OFFSET $2", limit, offset)
+    rows, err := r.db.Query("SELECT id, ShortCode, urlCode, CreatedAt, Visits FROM links LIMIT $1 OFFSET $2", limit, offset)
     if err != nil {
         return nil, err
     }
@@ -65,7 +65,7 @@ func (r *LinkRepository) GetAll(limit, offset int) ([]model.Link, error) {
     var links []model.Link
     for rows.Next() {
         var link model.Link
-        err := rows.Scan(&link.ID, &link.ShortCode, &link.URL, &link.CreatedAt, &link.Visits)
+        err := rows.Scan(&link.ID, &link.ShortCode, &link.UrlCode, &link.CreatedAt, &link.Visits)
         if err != nil {
             return nil, err
         }
@@ -75,7 +75,7 @@ func (r *LinkRepository) GetAll(limit, offset int) ([]model.Link, error) {
 }
 
 func (r *LinkRepository) GetStats() ([]model.LinkStatus, error) {
-    rows, err := r.db.Query("SELECT short_code, url, created_at, visits FROM links")
+    rows, err := r.db.Query("SELECT ShortCode, urlCode, CreatedAt, Visits FROM links")
     if err != nil {
         return nil, err
     }
@@ -84,7 +84,7 @@ func (r *LinkRepository) GetStats() ([]model.LinkStatus, error) {
     var stats []model.LinkStatus
     for rows.Next() {
         var stat model.LinkStatus
-        err := rows.Scan(&stat.ShortCode, &stat.URL, &stat.CreatedAt, &stat.Visits)
+        err := rows.Scan(&stat.ShortCode, &stat.UrlCode, &stat.CreatedAt, &stat.Visits)
         if err != nil {
             return nil, err
         }

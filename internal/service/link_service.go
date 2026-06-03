@@ -41,7 +41,7 @@ func (s *LinkService) CreateShortLink(url string) (string, error) {
     link := &model.Link{
         ID:        id,
         ShortCode: shortCode,
-        URL:       url,
+        UrlCode:   url,
         CreatedAt: time.Now(),
         Visits:    0,
     }
@@ -68,8 +68,8 @@ func (s *LinkService) GetOriginalURL(shortCode string) (*model.LinkURL, error) {
     }
 
     return &model.LinkURL{
-        URL:    link.URL,
-        Visits: link.Visits + 1, // Текущее значение +1 после инкремента
+        UrlCode: link.UrlCode,
+        Visits:  link.Visits + 1, // Текущее значение +1 после инкремента
     }, nil
 }
 
@@ -90,7 +90,7 @@ func (s *LinkService) DeleteLink(shortCode string) (string, error) {
         return "", err
     }
 
-    return fmt.Sprintf("ссылка: %s удалена", link.URL), nil
+    return fmt.Sprintf("ссылка: %s удалена", link.UrlCode), nil
 }
 
 func (s *LinkService) GetStats() ([]model.LinkStatus, error) {

@@ -75,3 +75,12 @@ func (h *Handler) GetStats(c *gin.Context) {
     }
     c.JSON(http.StatusOK, stats)
 }
+
+func (h *Handler) HealthHandler(c *gin.Context) {
+    // Можно добавить проверку БД
+    c.JSON(200, gin.H{
+        "status":   "OK",
+        "service":  "link-service",
+        "version": "1.0.0",
+    })
+}

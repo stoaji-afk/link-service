@@ -3,6 +3,7 @@ package postgres
 import (
     "database/sql"
     "link-service/internal/model"
+    _ "github.com/lib/pq"
 )
 
 type LinkRepository struct {
@@ -14,9 +15,11 @@ func NewLinkRepository(db *sql.DB) *LinkRepository {
 }
 
 func (r *LinkRepository) FindByURL(url string) (*model.Link, error) {
+
     var link model.Link
-    err := r.db.QueryRow("SELECT id, ShortCodee, urlCode, CreatedAt, Visits FROM links WHERE urlCode = $1", url).
-        Scan(&link.ID, &link.ShortCode, &link.UrlCode, &link.CreatedAt, &link.Visits)
+
+    query := "SELECT id, ShortCode, urlCode, CreatedAt, Visits FROM links WHERE urlCode = $1"
+    err := r.db.QueryRow(query, url).Scan(&link.ID, &link.ShortCode, &link.UrlCode, &link.CreatedAt, &link.Visits)
     if err != nil {
         if err == sql.ErrNoRows {
             return nil, nil
@@ -33,9 +36,11 @@ func (r *LinkRepository) Create(link *model.Link) error {
 }
 
 func (r *LinkRepository) FindByShortCode(shortCode string) (*model.Link, error) {
+
     var link model.Link
-    err := r.db.QueryRow("SELECT id, ShortCode, urlCode, CreatedAt, Visits FROM links WHERE ShortCode = $1", shortCode).
-        Scan(&link.ID, &link.ShortCode, &link.UrlCode, &link.CreatedAt, &link.Visits)
+    
+    query := "SELECT id, shortcode, urlcode, createdat, visits FROM links WHERE shortcode = $1"
+    err := r.db.QueryRow(query, shortCode).Scan(&link.ID, &link.ShortCode, &link.UrlCode, &link.CreatedAt, &link.Visits)
     if err != nil {
         if err == sql.ErrNoRows {
             return nil, nil
@@ -56,15 +61,18 @@ func (r *LinkRepository) DeleteByShortCode(shortCode string) error {
 }
 
 func (r *LinkRepository) GetAll(limit, offset int) ([]model.Link, error) {
-    rows, err := r.db.Query("SELECT id, ShortCode, urlCode, CreatedAt, Visits FROM links LIMIT $1 OFFSET $2", limit, offset)
+    
+    var links []model.Link
+    var link model.Link
+    
+    query := "SELECT id, ShortCode, urlCode, CreatedAt, Visits FROM links LIMIT $1 OFFSET $2"
+    rows, err := r.db.Query(query, limit, offset)
     if err != nil {
         return nil, err
     }
     defer rows.Close()
 
-    var links []model.Link
     for rows.Next() {
-        var link model.Link
         err := rows.Scan(&link.ID, &link.ShortCode, &link.UrlCode, &link.CreatedAt, &link.Visits)
         if err != nil {
             return nil, err
@@ -75,15 +83,17 @@ func (r *LinkRepository) GetAll(limit, offset int) ([]model.Link, error) {
 }
 
 func (r *LinkRepository) GetStats() ([]model.LinkStatus, error) {
+    
+    var stats []model.LinkStatus
+    var stat model.LinkStatus
+    
     rows, err := r.db.Query("SELECT ShortCode, urlCode, CreatedAt, Visits FROM links")
     if err != nil {
         return nil, err
     }
     defer rows.Close()
 
-    var stats []model.LinkStatus
     for rows.Next() {
-        var stat model.LinkStatus
         err := rows.Scan(&stat.ShortCode, &stat.UrlCode, &stat.CreatedAt, &stat.Visits)
         if err != nil {
             return nil, err

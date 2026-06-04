@@ -56,13 +56,13 @@ func main() {
     r.Use(statsMW.Handler())
 
     // Регистрация маршрутов
-    r.POST("/shorten", h.CreateShortLink)
-    r.GET("/link/:short_code", h.GetOriginalURL)
+    r.GET("/link/:shortCode", h.GetOriginalURL)
     r.GET("/links", h.GetAllLinks)
     r.DELETE("/link", h.DeleteLink)
     r.GET("/stats", h.GetStats)
     r.GET("/admin/stats", func(c *gin.Context) { c.JSON(200, statsMW.Data()) })
     r.GET("/health", h.HealthHandler)
+    r.POST("/shorten", h.CreateShortLink)
     
     // Создание сервера
     srv := &http.Server{

@@ -6,7 +6,6 @@ import (
     "errors"
     "link-service/internal/model"
     "link-service/internal/repository/postgres"
-    "log"
 	"math/rand"
     "time"
 )
@@ -57,24 +56,17 @@ func (s *LinkService) CreateShortLink(url string) (string, error) {
 
 // Выбор оригинальной ссылки
 func (s *LinkService) GetOriginalURL(shortCode string) (*model.LinkURL, error) {
-    
-	log.Printf("Searching for short code: %s", shortCode)  // логируем поиск
 
     link, err := s.repo.FindByShortCode(shortCode)
     if err != nil {
-		log.Printf("Error finding link: %v", err)  // логируем ошибку
         return nil, err
     }
-    
-	log.Printf("Found link: %+v", link)  // логируем найденную запись
     if link == nil {
-		log.Printf("link not found: %v", err)
         return nil, errors.New("link not found")
     }
 
     // Увеличиваем счётчик посещений
     if err := s.repo.IncrementVisits(shortCode); err != nil {
-		log.Printf("Failed to increment clicks: %v", err)
         return nil, err
     }
 

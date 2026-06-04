@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"fmt"
 	"net/http"
 	"strconv"
 
@@ -39,8 +38,8 @@ func (h *Handler) CreateShortLink(c *gin.Context) {
 // Выбор оригинальной ссылки
 func (h *Handler) GetOriginalURL(c *gin.Context) {
     shortCode := c.Param("shortCode")
-    
-    fmt.Printf("Searching for short code: %s", shortCode)  // логируем поиск
+    c.JSON(http.StatusOK, gin.H{"shortCode": shortCode})
+
     linkURL, err := h.linkService.GetOriginalURL(shortCode)
     if err != nil {
         c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})

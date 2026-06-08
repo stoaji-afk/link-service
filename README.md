@@ -38,12 +38,14 @@ link-service/
 
 # Работа сервиса через bash:
 1. Запуск сервиса : go run ./cmd/server/main.go.
-2. Проверка здоровья сервиса: curl http://localhost:8080/health.
-3. Создание короткой ссылки: curl -X POST http://localhost:8080/shorten \
+2. Создание короткой ссылки: curl -X POST http://localhost:8080/shorten \
                                   -H "Content-Type: application/json" \
                                   -d '{"UrlCode": "адрес"}'.
-4. Переход по короткой ссылке: curl -I http://localhost:8080/link/"короткая ссылка"
-5. Просмотр статистики: curl http://localhost:8080/stats.
-6. Удаление ссылки: curl -X DELETE http://localhost:8080/link \
-                         -H "Content-Type: application/json" \
-                         -d '{"short_code": "короткая ссылка"}'
+
+При созданни короткой ссылки проверяется наличие "адреса" в БД. Если есть - выводим уже созданную ссылку. Если нет - создаем новую ссылку.
+
+3. Переход по короткой ссылке: curl http://localhost:8080/link/"к.ссылка"
+   
+4. Просмотр статистики: curl http://localhost:8080/stats.
+   
+5. Удаление ссылки: curl -X DELETE http://localhost:8080/link/"к.ссылка"

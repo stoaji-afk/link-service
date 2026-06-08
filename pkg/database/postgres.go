@@ -27,10 +27,10 @@ func EnsureTables(db *sql.DB) error {
     query := `
         CREATE TABLE IF NOT EXISTS links (
             id SERIAL PRIMARY KEY,
-            ShortCode VARCHAR(50) UNIQUE NOT NULL,
-            urlCode TEXT NOT NULL,
-            CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            Visits INTEGER DEFAULT 0
+            shortcode VARCHAR(50) UNIQUE NOT NULL,
+            urlcode TEXT NOT NULL,
+            createdat TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            visits INTEGER DEFAULT 0
         );
         CREATE INDEX IF NOT EXISTS idx_links_short_code ON links(ShortCode);
     `

@@ -76,17 +76,13 @@ func (s *LinkService) GetOriginalURL(shortCode string) (*model.LinkURL, error) {
     }, nil
 }
 
-// Статистика
-func (s *LinkService) GetAllLinks(limit, offset int) ([]model.Link, error) {
-    return s.repo.GetAll(limit, offset)
-}
-
 // Удаление ссылки
 func (s *LinkService) DeleteLink(shortCode string) (string, error) {
     link, err := s.repo.FindByShortCode(shortCode)
     if err != nil {
         return "", err
     }
+
     if link == nil {
         return "", errors.New("link not found")
     }

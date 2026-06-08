@@ -1,7 +1,3 @@
-Остановка сервиса:
-netstat -ano | findstr :8080
-taskkill /PID <найденный_PID> /F
-
 # Схема проекта:
 link-service/
 ├── cmd/
@@ -23,7 +19,7 @@ link-service/
 │       └── stats_middleware.go
 ├── migrations/
 │   └── 001_init_links.up.sql
-|   |__ 001_init_links.up.sql
+|   |__ 001_create_links_table.down.sgl
 |
 ├── pkg/
 │   └── database/
